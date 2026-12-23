@@ -37,8 +37,8 @@ class BenchmarkDefinitionTests(unittest.TestCase):
 
     def test_expected_profile_sizes(self):
         self.assertEqual(len(_selected_cases(runner.CASES, "quick", False)), 45)
-        self.assertEqual(len(_selected_cases(runner.CASES, "full", False)), 327)
-        self.assertEqual(len(_selected_cases(runner.CASES, "guard", False)), 42)
+        self.assertEqual(len(_selected_cases(runner.CASES, "full", False)), 328)
+        self.assertEqual(len(_selected_cases(runner.CASES, "guard", False)), 43)
         self.assertEqual(len(_selected_cases(qasm_runner.CASES, "quick", False)), 8)
         self.assertEqual(len(_selected_cases(qasm_runner.CASES, "full", False)), 16)
 
@@ -87,6 +87,7 @@ class BenchmarkDefinitionTests(unittest.TestCase):
             "simulator.sampling.dynamic_noise_density_matrix_numba_5q_32s",
             "simulator.state.dm_numba_noisy_6q_8l",
             "simulator.shots.dynamic_numba_6q_4r_256s",
+            "simulator.shots.grover_damping_numba_3q_20000s",
             "simulator.guard.sweep_amplitude_8rows_128shots_threads2",
             "simulator.guard.sweep_8q_3l_5p_256rows",
         ):

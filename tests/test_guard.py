@@ -11,10 +11,16 @@ from benchmarks.bench_guard import (
     structure_sweep_inputs,
     sweep_inputs,
 )
-from benchmarks.bench_simulator_shots import _parallel_setup
+from benchmarks.bench_simulator_shots import _grover_setup, _parallel_setup
 
 
 class GuardTests(unittest.TestCase):
+    def test_grover_trajectories_match_damped_target_probability(self):
+        prepared = _grover_setup()
+        stats = prepared.diagnostics(prepared.run())
+        # Density-matrix reference with 1% damping on each of the 12 RY gates.
+        self.assertAlmostEqual(stats["p101"], 0.88977312, delta=0.015)
+
     def test_structure_changing_sweep_matches_individually_bound_numpy(self):
         program, theta, values, implementation = structure_sweep_inputs(8, 6)
         backend = fq.simulator.Simulator(

@@ -49,11 +49,12 @@ The variational layer count is `max(2, qubits // 4)`: 2, 3 and 5 layers at
 these sizes. Guard's separate state-evolution cases provide 1/64-layer
 coverage. Case IDs use `simulator.catalog.<family>_numba_<qubits>q`.
 
-Guard also reuses these eight Numba cases:
+Guard also reuses these Numba cases:
 
 | Case ID | Purpose |
 | --- | --- |
 | `simulator.shots.dynamic_numba_6q_4r_256s` | SV measurement, reset and conditional gates |
+| `simulator.shots.grover_damping_numba_3q_20000s` | 20,000 short SV trajectories exposing per-shot random number generation. Grover with 1% amplitude damping after each RY, seed 7, up to 16 shot workers, fusion off. Timing includes `get_counts()`. |
 | `simulator.state.dm_numba_noisy_6q_8l` | Noisy DM evolution with final-state output |
 | `simulator.state.mixed_qudit_numba` | Mixed qubit/qutrit state evolution |
 | `simulator.catalog.method_unitary_numba_8q` | 8-qubit unitary construction |
@@ -162,7 +163,7 @@ with channel noise. All counts cases set `final_state=False` explicitly.
 | Case group | Coverage | Definitions |
 | --- | --- | --- |
 | `simulator.state` | NumPy/Numba statevectors, noisy density matrices, explicit DM fusion off/on, unitary/superoperator output, mixed qubits/qutrits | `bench_simulator_state.py` |
-| `simulator.shots` | Measurement and conditional gates: 6 qubits / 256 shots and 8 qubits / 1,024 shots | `bench_simulator_shots.py` |
+| `simulator.shots` | Dynamic circuits at 6 and 8 qubits and noisy three-qubit Grover | `bench_simulator_shots.py` |
 | `simulator.parallel` | Same 6-qubit dynamic circuit with serial, thread and process shot execution | `bench_simulator_shots.py` |
 | `simulator.guard` (non-sweep) | 16-qubit shallow/deep circuits, auto threading, 20-qubit threaded execution; local CCX with eight workers is full-only | `bench_guard.py` |
 | `simulator.estimator` | Exact/sampled circuits and fixed-state qubit/mixed-dimension expectations, detailed above | `bench_sweep_estimator.py`, `bench_expectation.py` |

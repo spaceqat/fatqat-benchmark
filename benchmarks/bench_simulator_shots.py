@@ -2,14 +2,56 @@
 
 from __future__ import annotations
 
+from inspect import signature
+
 try:
     from ._harness import BenchmarkCase, PreparedCase, main
-    from ._workloads import dynamic_program
+    from ._workloads import dynamic_program, grover_program
 except ImportError:  # direct execution
     from _harness import BenchmarkCase, PreparedCase, main
-    from _workloads import dynamic_program
+    from _workloads import dynamic_program, grover_program
 
 import fatqat as fq
+import fatqat.operations as ops
+
+_GROVER_SHOTS = 20_000
+_GROVER_CONFIG = {
+    "seed": 7,
+    "shot_parallelism": "auto",
+    "kernel_parallelism": "serial",
+    "max_workers": 16,
+    "fusion": False,
+}
+
+
+def _grover_setup() -> PreparedCase:
+    # Many short noisy trajectories expose serial per-shot RNG preparation.
+    program = grover_program()
+    noise = fq.NoiseModel()
+    noise.add(fq.noise.AmplitudeDamping(p=0.01), operation=ops.RY)
+    backend = fq.simulator.Simulator(method="statevector", runtime="numba", noise=noise)
+    # Compare revisions on either side of FatQat's execution_config rename.
+    key = (
+        "execution_config"
+        if "execution_config" in signature(backend.run).parameters
+        else "simulation_config"
+    )
+    options = {
+        "shots": _GROVER_SHOTS,
+        key: _GROVER_CONFIG,
+        "result_config": {"counts": True, "final_state": False},
+    }
+
+    def run():
+        return backend.run(program, **options).result().get_counts()
+
+    def diagnostics(counts):
+        total = sum(counts.values())
+        if total != _GROVER_SHOTS:
+            raise ValueError("Incorrect shot total")
+        return {"shots_observed": total, "p101": counts.get("101", 0) / total}
+
+    return PreparedCase(run, diagnostics)
 
 
 def _dynamic_setup(width: int, rounds: int, shots: int) -> PreparedCase:
@@ -56,6 +98,22 @@ def _parallel_workers(strategy: str) -> int:
 
 
 CASES = (
+    BenchmarkCase(
+        name="grover_damping_numba_3q_20000s",
+        group="simulator.shots",
+        profiles=frozenset({"full"}),
+        setup=_grover_setup,
+        parameters={
+            "runtime": "numba",
+            "method": "statevector",
+            "qubits": 3,
+            "shots": _GROVER_SHOTS,
+            "noise": "amplitude_damping_0.01_on_RY",
+            "counts": True,
+            "final_state": False,
+            **_GROVER_CONFIG,
+        },
+    ),
     BenchmarkCase(
         name="dynamic_numba_6q_4r_256s",
         group="simulator.shots",

@@ -46,6 +46,7 @@ _GUARD_CATALOG_SIZES = {
 }
 _GUARD_CASE_IDS = {
     "simulator.shots.dynamic_numba_6q_4r_256s",
+    "simulator.shots.grover_damping_numba_3q_20000s",
     "simulator.state.dm_numba_noisy_6q_8l",
     "simulator.state.mixed_qudit_numba",
     "simulator.catalog.method_unitary_numba_8q",

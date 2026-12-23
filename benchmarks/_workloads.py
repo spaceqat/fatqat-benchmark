@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from math import pi
 
 import fatqat as fq
 import fatqat.operations as ops
@@ -35,6 +36,25 @@ def dynamic_program(width: int, rounds: int) -> fq.Program:
             program.add(ops.Reset, qubit)
             target = (qubit + 1) % width
             program.add(ops.X, target, condition=(qubit, 1))
+    program.measure_all()
+    return program
+
+
+def grover_program() -> fq.Program:
+    """FatQat's three-qubit homepage circuit marking 101 (revision 8b612c3)."""
+    program = fq.Program(3, 3)
+    program.add(ops.H, 0)
+    program.add(ops.RY(pi / 2), 1)
+    for sign in (1, -1, 1):
+        program.add(ops.CCX, (0, 1, 2))
+        program.add(ops.RY(sign * pi / 2), 0)
+        program.add(ops.RY(pi / 2), 1)
+        program.add(ops.RY(-sign * pi / 2), 2)
+        program.add(ops.RZ(pi), 1)
+    program.add(ops.CCX, (0, 1, 2))
+    program.add(ops.RY(-pi / 2), 0)
+    program.add(ops.RY(-pi / 2), 1)
+    program.add(ops.Z, 2)
     program.measure_all()
     return program
 
