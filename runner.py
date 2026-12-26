@@ -5,6 +5,7 @@ from dataclasses import replace
 from benchmarks._harness import main
 from benchmarks.bench_guard import CASES as WORKFLOW_CASES
 from benchmarks.bench_circuit_catalog import CASES as CATALOG_CASES
+from benchmarks.bench_dm_sweep import CASES as DM_SWEEP_CASES
 from benchmarks.bench_sampling import CASES as SAMPLING_CASES
 from benchmarks.bench_compile_na import CASES as COMPILE_NA_CASES
 from benchmarks.bench_compile_sc import CASES as COMPILE_SC_CASES
@@ -24,6 +25,7 @@ _ALL_CASES = (
     *SIMULATOR_STATE_CASES,
     *SIMULATOR_SHOT_CASES,
     *SWEEP_ESTIMATOR_CASES,
+    *DM_SWEEP_CASES,
     *EXPECTATION_CASES,
     *COMPILE_SC_CASES,
     *COMPILE_NA_CASES,

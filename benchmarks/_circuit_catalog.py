@@ -392,15 +392,16 @@ def qutrit_ghz_fq(n: int) -> fq.Program:
     return p
 
 
-def qutrit_hea_fq(n: int) -> fq.Program:
+def qutrit_hea_fq(n: int, *, ry=None, rz=None) -> fq.Program:
+    """Use the catalog angles unless a sweep supplies a shared Y or Z angle."""
     reg = fq.QuantumRegister(n, dim=3)
     p = fq.Program([reg])
     for layer in range(max(2, n // 3)):
         for q in range(n):
             a, b, c = _su2_angles(layer, q)
             p.add(fq.operations.SubspaceRX(a, (0, 1)), reg[q])
-            p.add(fq.operations.SubspaceRY(b, (1, 2)), reg[q])
-            p.add(fq.operations.SubspaceRZ(c, (0, 2)), reg[q])
+            p.add(fq.operations.SubspaceRY(b if ry is None else ry, (1, 2)), reg[q])
+            p.add(fq.operations.SubspaceRZ(c if rz is None else rz, (0, 2)), reg[q])
         for q in range(n):
             p.add(fq.operations.CClock(1), (reg[q], reg[(q + 1) % n]))
     return p

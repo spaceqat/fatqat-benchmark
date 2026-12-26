@@ -8,12 +8,14 @@ FatQat installed in each environment being measured.
 
 | Profile | When to use it | Cases |
 | --- | --- | ---: |
-| `guard` | Review a performance-sensitive PR. Small, medium and large circuits, all with Numba. Default for `compare.py`. | 43 |
+| `guard` | Review a performance-sensitive PR. Small, medium and large circuits, all with Numba. Default for `compare.py`. | 49 |
 | `quick` | Check an installation or try the catalog at smaller sizes. Default for `runner.py`. | 45 |
-| `full` | Investigate a wider change or a specific boundary case. Includes all sizes; filter it to limit time and memory. | 328 |
+| `full` | Investigate a wider change or a specific boundary case. Includes all sizes; filter it to limit time and memory. | 349 |
 
 Guard includes GHZ, QFT, QAOA and variational circuits, SV/DM/unitary/superoperator
-methods, sampling, noise, threading, expectation values and 8/64/256-row parameter sweeps.
+methods, sampling, noise, threading, expectation values and 8/16/64/256-row parameter sweeps.
+Six guard cases measure noisy density-matrix sweeps with fusion enabled on
+qubits, qutrits, four-level systems and mixed registers.
 Quick is a different selection, not a smaller guard. Full adds larger batches,
 custom parameter bindings and other targeted cases.
 See the [case catalog](docs/circuit-catalog.md) for sizes and exact selections.
@@ -24,6 +26,7 @@ Counts exclude optional private microbenchmarks. Quick/full include
 python runner.py --profile guard --list
 python runner.py --profile guard
 python runner.py --profile guard --case "*sweep*"
+python runner.py --profile guard --case "simulator.sweep.dm_numba_*"
 ```
 
 ## Standard options

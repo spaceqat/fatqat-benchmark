@@ -63,16 +63,18 @@ Guard also reuses these Numba cases:
 | `simulator.sampling.terminal_noise_density_matrix_numba_8q_32s` | Noisy DM evolution followed by terminal sampling |
 | `simulator.sampling.dynamic_noise_density_matrix_numba_5q_32s` | Noisy DM with intermediate measurement and reset |
 
-Guard also includes the eight sweeps below and four state-evolution cases:
+Guard also includes the 14 sweeps below and four state-evolution cases:
 16 qubits at 1/64 layers with serial execution, 16 qubits at 64 layers with
 automatic threading, and 20 qubits at 3 layers with four kernel workers.
-Process-shot and explicit fusion comparisons are in full.
+Full adds process-shot cases and separate fusion-on and fusion-off controls.
 
 ## Parameter sweeps
 
 Each row supplies a new parameter binding to the same circuit. The timed
 operation is the complete `run_sweep(...).result()` call, including binding
-and simulation. Full has 17 sweep cases; guard selects eight of them.
+and simulation. Full has 38 sweep cases. Guard selects 14 of them.
+
+### Statevector sweeps
 
 | Case ID or pattern | Circuit and parameters | Batch rows / shots per row | Profiles |
 | --- | --- | --- | --- |
@@ -101,6 +103,30 @@ python runner.py --profile guard --case "simulator.guard.sweep_8q_3l_5p_64rows"
 
 Definitions are in `benchmarks/bench_sweep_estimator.py` and
 `benchmarks/bench_guard.py`.
+
+### Noisy density-matrix sweeps
+
+Run `python runner.py --profile guard --case "simulator.sweep.dm_numba_*"`
+for six representative circuits. Use `--profile full` for all 21. In the case
+IDs, `4x3` means four qutrits and `2x3_3x2` means two qutrits plus three qubits.
+
+| Circuit | Full sizes | Guard selection |
+| --- | --- | --- |
+| Weighted line graph with CPhase on alternating neighboring pairs | 4, 7, 8 qubits | 4 qubits |
+| Qutrit hardware-efficient ansatz with a shared SubspaceRY or SubspaceRZ angle | 3, 4, 5 qutrits | RY on 3 and 4, RZ on 4 |
+| Four layers of SubspaceRY or SubspaceRZ and alternating Sum gates | 2, 3, 4 four-level systems | RZ on 2 |
+| Four layers of SubspaceRX, SubspaceRY or SubspaceRZ and alternating Sum gates on qutrits | 3 qutrits + 1 qubit, 2 qutrits + 3 qubits | RX on 2 qutrits + 3 qubits |
+
+The mixed registers have dimensions 54 and 72. The extra qubits receive
+Fourier initialization only. The four-qutrit pair compares a dense rotation
+with a diagonal phase on the same circuit. Each occurrence of the swept
+gate is followed by depolarizing noise with probability 0.015.
+
+`benchmarks/bench_dm_sweep.py` uses serial Numba execution, seed 7, fusion
+enabled and zero shots. A single angle spans 0.17 to 2.67 radians in 16
+evenly spaced rows, or 64 rows for the four-qubit graph. Setup builds the
+circuit, noise model and bindings. After timing, diagnostics check the row
+count, matrix dimensions, finite entries and unit trace.
 
 ## Expectation values
 
